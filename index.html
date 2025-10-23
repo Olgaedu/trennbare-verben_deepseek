@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trennbare Verben - Schritte Plus Neu 1 Lektion 5</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .exercise-container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .sentence-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            min-height: 60px;
+        }
+        .word {
+            background-color: #e9ecef;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: move;
+            user-select: none;
+            transition: background-color 0.3s;
+        }
+        .word:hover {
+            background-color: #d8d8d8;
+        }
+        .correct {
+            background-color: #d4edda !important;
+            color: #155724;
+        }
+        .incorrect {
+            background-color: #f8d7da !important;
+            color: #721c24;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .feedback {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        .instructions {
+            background-color: #e8f4fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Trennbare Verben - Übung</h1>
+    
+    <div class="instructions">
+        <p><strong>Anleitung:</strong> Ordne die Satzteile in die richtige Reihenfolge. Achte besonders auf die trennbaren Verben. Wenn du das Verb richtig platziert hast, färben sich Verb und Präfix grün. Klicke auf "Prüfen", um deine Lösung zu überprüfen.</p>
+    </div>
+    
+    <div id="exercises">
+        <!-- Die Übungen werden hier dynamisch eingefügt -->
+    </div>
+
+    <script>
+        // Sätze mit trennbaren Verben
+        const sentences = [
+            {
+                id: 1,
+                parts: ["Ich", "stehe", "um 7 Uhr", "auf"],
+                correctOrder: ["Ich", "stehe", "um 7 Uhr", "auf"],
+                verb: "aufstehen",
+                prefix: "auf"
+            },
+            {
+                id: 2,
+                parts: ["Sie", "kommt", "heute", "nicht", "mit"],
+                correctOrder: ["Sie", "kommt", "heute", "nicht", "mit"],
+                verb: "mitkommen",
+                prefix: "mit"
+            },
+            {
+                id: 3,
+                parts: ["Wir", "gehen", "ins Kino", "heute Abend", "aus"],
+                correctOrder: ["Wir", "gehen", "heute Abend", "ins Kino", "aus"],
+                verb: "ausgehen",
+                prefix: "aus"
+            },
+            {
+                id: 4,
+                parts: ["Er", "ruft", "seine Freundin", "an"],
+                correctOrder: ["Er", "ruft", "seine Freundin", "an"],
+                verb: "anrufen",
+                prefix: "an"
+            },
+            {
+                id: 5,
+                parts: ["Du", "machst", "das Fenster", "bitte", "zu"],
+                correctOrder: ["Du", "machst", "bitte", "das Fenster", "zu"],
+                verb: "zumachen",
+                prefix: "zu"
+            }
+        ];
+
+        // Funktion zum Erstellen der Übungen
+        function createExercises() {
+            const exercisesContainer = document.getElementById('exercises');
+            
+            sentences.forEach(sentence => {
+                // Container für jede Übung
+                const exerciseDiv = document.createElement('div');
+                exerciseDiv.className = 'exercise-container';
+                
+                // Satznummer
+                const sentenceNumber = document.createElement('h3');
+                sentenceNumber.textContent = `Satz ${sentence.id}:`;
+                exerciseDiv.appendChild(sentenceNumber);
+                
+                // Container für die Wörter
+                const sentenceContainer = document.createElement('div');
+                sentenceContainer.className = 'sentence-container';
+                sentenceContainer.id = `sentence-${sentence.id}`;
+                
+                // Wörter in zufälliger Reihenfolge hinzufügen
+                const shuffledParts = [...sentence.parts].sort(() => Math.random() - 0.5);
+                
+                shuffledParts.forEach(part => {
+                    const wordElement = document.createElement('div');
+                    wordElement.className = 'word';
+                    wordElement.textContent = part;
+                    wordElement.draggable = true;
+                    
+                    // Drag & Drop Event-Listener
+                    wordElement.addEventListener('dragstart', handleDragStart);
+                    wordElement.addEventListener('dragover', handleDragOver);
+                    wordElement.addEventListener('drop', handleDrop);
+                    wordElement.addEventListener('dragend', handleDragEnd);
+                    
+                    sentenceContainer.appendChild(wordElement);
+                });
+                
+                exerciseDiv.appendChild(sentenceContainer);
+                
+                // Prüfen-Button
+                const checkButton = document.createElement('button');
+                checkButton.textContent = 'Prüfen';
+                checkButton.addEventListener('click', () => checkSentence(sentence.id, sentence.correctOrder, sentence.verb, sentence.prefix));
+                exerciseDiv.appendChild(checkButton);
+                
+                // Feedback-Bereich
+                const feedback = document.createElement('div');
+                feedback.className = 'feedback';
+                feedback.id = `feedback-${sentence.id}`;
+                exerciseDiv.appendChild(feedback);
+                
+                exercisesContainer.appendChild(exerciseDiv);
+            });
+        }
+
+        // Drag & Drop Funktionen
+        let draggedElement = null;
+
+        function handleDragStart(e) {
+            draggedElement = this;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', this.innerHTML);
+            this.style.opacity = '0.4';
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            return false;
+        }
+
+        function handleDrop(e) {
+            e.stopPropagation();
+            
+            if (draggedElement !== this) {
+                // Element an neuer Position einfügen
+                const allWords = Array.from(this.parentNode.children);
+                const draggedIndex = allWords.indexOf(draggedElement);
+                const dropIndex = allWords.indexOf(this);
+                
+                if (draggedIndex < dropIndex) {
+                    this.parentNode.insertBefore(draggedElement, this.nextSibling);
+                } else {
+                    this.parentNode.insertBefore(draggedElement, this);
+                }
+            }
+            
+            return false;
+        }
+
+        function handleDragEnd(e) {
+            this.style.opacity = '1';
+        }
+
+        // Funktion zum Überprüfen der Lösung
+        function checkSentence(sentenceId, correctOrder, verb, prefix) {
+            const sentenceContainer = document.getElementById(`sentence-${sentenceId}`);
+            const words = Array.from(sentenceContainer.children);
+            const currentOrder = words.map(word => word.textContent);
+            
+            // Überprüfen, ob die Reihenfolge korrekt ist
+            const isCorrect = JSON.stringify(currentOrder) === JSON.stringify(correctOrder);
+            
+            // Feedback anzeigen
+            const feedback = document.getElementById(`feedback-${sentenceId}`);
+            
+            if (isCorrect) {
+                feedback.textContent = 'Richtig! Gut gemacht!';
+                feedback.style.color = '#155724';
+                
+                // Alle Wörter grün markieren
+                words.forEach(word => {
+                    word.classList.add('correct');
+                    word.classList.remove('incorrect');
+                });
+            } else {
+                feedback.textContent = 'Leider nicht richtig. Versuche es noch einmal!';
+                feedback.style.color = '#721c24';
+                
+                // Falsche Reihenfolge rot markieren
+                words.forEach(word => {
+                    word.classList.add('incorrect');
+                    word.classList.remove('correct');
+                });
+                
+                // Verb und Präfix finden und grün markieren, wenn sie richtig positioniert sind
+                const verbIndex = currentOrder.indexOf(verb.split(prefix)[1]);
+                const prefixIndex = currentOrder.indexOf(prefix);
+                
+                // Überprüfen, ob Verb und Präfix an den richtigen Positionen sind
+                if (verbIndex !== -1 && prefixIndex !== -1) {
+                    // Verb sollte vor dem Präfix stehen
+                    if (verbIndex < prefixIndex) {
+                        words[verbIndex].classList.remove('incorrect');
+                        words[verbIndex].classList.add('correct');
+                        
+                        words[prefixIndex].classList.remove('incorrect');
+                        words[prefixIndex].classList.add('correct');
+                    }
+                }
+            }
+        }
+
+        // Übungen beim Laden der Seite erstellen
+        document.addEventListener('DOMContentLoaded', createExercises);
+    </script>
+</body>
+</html>
